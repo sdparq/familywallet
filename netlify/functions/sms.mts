@@ -1,5 +1,5 @@
 import type { Config } from '@netlify/functions'
-import { checkAuth, json, loadWallet, saveWallet } from '../lib/wallet.mts'
+import { checkAuth, json, loadWallet, matches, saveWallet } from '../lib/wallet.mts'
 import { applyOp } from '../../src/lib/apply'
 import { guessCategory } from '../../src/lib/parse'
 import { parseSms, smsId, todayInDubai } from '../../src/lib/sms'
@@ -9,9 +9,20 @@ import type { Transaction } from '../../src/lib/types'
  * Recibe el SMS del banco que le reenvía el atajo del móvil y lo apunta como
  * gasto. Lo que no reconoce no lo inventa: responde diciendo por qué lo ignora.
  */
+/** Más corta que esto no se acepta como clave del enlace, aunque coincida. */
+const MIN_TOKEN = 24
+
 export default async (request: Request) => {
-  const denied = checkAuth(request)
-  if (denied) return denied
+  // Dos formas de entrar: la contraseña de la app, o la clave del enlace del
+  // atajo. La clave vive en los datos, así que hay que cargarlos para comprobarla.
+  const token = new URL(request.url).searchParams.get('token') ?? ''
+  const { data } = await loadWallet()
+  const stored = data.settings.smsToken ?? ''
+  const byToken = stored.length >= MIN_TOKEN && matches(token, stored)
+  if (!byToken) {
+    const denied = token ? json({ error: 'Enlace no válido o revocado' }, 401) : checkAuth(request)
+    if (denied) return denied
+  }
   if (request.method !== 'POST') return json({ error: 'Método no permitido' }, 405)
 
   const raw = await request.text()
@@ -29,7 +40,6 @@ export default async (request: Request) => {
   }
 
   const { expense } = result
-  const { data } = await loadWallet()
   const id = smsId(text)
 
   if (data.transactions.some((tx) => tx.id === id)) {

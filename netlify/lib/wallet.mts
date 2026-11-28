@@ -9,7 +9,7 @@ export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
 /** Comparación en tiempo constante para no filtrar la contraseña carácter a carácter. */
-const matches = (given: string, expected: string) => {
+export const matches = (given: string, expected: string) => {
   if (given.length !== expected.length) return false
   let diff = 0
   for (let i = 0; i < given.length; i += 1) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i)

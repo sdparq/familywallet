@@ -47,6 +47,11 @@ export interface WalletData {
     categories: string[]
     /** Primer mes (YYYY-MM) en el que se apuntan solos los gastos recurrentes. */
     recurringFrom?: string
+    /**
+     * Clave del enlace que usa el atajo del móvil para mandar los SMS. Solo sirve
+     * para apuntar gastos: no deja leer ni cambiar nada más, y se puede revocar.
+     */
+    smsToken?: string
     incomes: LineItem[]
     fixedExpenses: LineItem[]
   }

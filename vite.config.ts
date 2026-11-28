@@ -32,7 +32,8 @@ const localApi = (): Plugin => ({
       request.on('end', async () => {
         try {
           const module = await server.ssrLoadModule('/netlify/functions/sms.mts')
-          const result: Response = await module.default(new Request('http://local/api/sms', {
+          const query = (request.originalUrl ?? '').split('?')[1]
+          const result: Response = await module.default(new Request(`http://local/api/sms${query ? `?${query}` : ''}`, {
             method: 'POST',
             headers: { 'x-wallet-key': String(request.headers['x-wallet-key'] ?? '') },
             body: Buffer.concat(chunks),

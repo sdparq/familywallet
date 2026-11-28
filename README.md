@@ -153,8 +153,11 @@ El banco manda un SMS con cada compra. Un atajo del iPhone lo reenvía a
 Los pasos están en la pestaña *Previsiones*, que además muestra la dirección del
 sitio y deja probar un SMS real sin guardar nada.
 
-El atajo manda `{"text": "<contenido del mensaje>"}` con la cabecera
-`x-wallet-key`. También acepta el SMS como texto plano.
+El atajo manda `{"text": "<contenido del mensaje>"}` a un enlace personal que se
+crea en *Previsiones* (`/api/sms?token=…`). Esa clave solo sirve para apuntar
+gastos: no deja leer ni cambiar nada, no es la contraseña de la app, y al
+cambiarla el enlace anterior queda anulado. La contraseña en la cabecera
+`x-wallet-key` sigue valiendo, y el SMS también se acepta como texto plano.
 
 `src/lib/sms.ts` es deliberadamente prudente: ante la duda no apunta nada y
 responde por qué. Descarta los OTP y los códigos de verificación, los abonos
